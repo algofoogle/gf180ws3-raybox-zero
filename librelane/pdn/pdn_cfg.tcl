@@ -191,16 +191,22 @@ if { $::env(PDN_CORE_RING) == 1 } {
     }
 }
 
-define_pdn_grid \
-    -macro \
-    -default \
-    -name macro \
-    -starts_with POWER \
-    -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
 
-add_pdn_connect \
-    -grid macro \
-    -layers "$::env(PDN_VERTICAL_LAYER) $::env(PDN_HORIZONTAL_LAYER)"
+#==== DISABLE GENERATION/CONNECTION OF THE PDN GRID that is intended for macros.
+#==== We don't need it unless we have macros, and it seems with newer OpenROAD versions
+#==== it seems to fail anyway if nothing is using it.
+# define_pdn_grid \
+#     -macro \
+#     -default \
+#     -name macro \
+#     -starts_with POWER \
+#     -halo "$::env(PDN_HORIZONTAL_HALO) $::env(PDN_VERTICAL_HALO)"
+
+# add_pdn_connect \
+#     -grid macro \
+#     -layers "$::env(PDN_VERTICAL_LAYER) $::env(PDN_HORIZONTAL_LAYER)"
+
+
 
 # puts "$::env(SRAM_DEFINE)"
 # if { [info exists ::env(SRAM_DEFINE)] } {
