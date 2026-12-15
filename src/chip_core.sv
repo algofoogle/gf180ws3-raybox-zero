@@ -89,14 +89,17 @@
 //  26  hmax
 //  27  vmax
 //  37:28  vpos
-
-
-
+//  38  visible (DE)
+//  39  tex_oeb0
+//  40  ~tex_oeb0
+// EXTRA INPUTS:
+//  41  disable_tex_qspi // If high, all Texture QSPI pins become inputs (including 39 and 40).
 
 module chip_core #(
     parameter NUM_INPUT_PADS,
     parameter NUM_BIDIR_PADS,
-    parameter NUM_ANALOG_PADS
+    parameter NUM_ANALOG_PADS,
+    parameter MAX_USED_BIDIR = 41   // Used for defaulting any spare pins to input-only.
     )(
 `ifdef USE_POWER_PINS
     inout  wire VDD,
@@ -125,6 +128,10 @@ module chip_core #(
     // See here for usage: https://gf180mcu-pdk.readthedocs.io/en/latest/IPs/IO/gf180mcu_fd_io/digital.html
     
     wire [9:0] hpos, vpos;
+
+    wire disable_tex_qspi = bidir_in[41];
+    assign bidir_out[41] = 0;
+    assign bidir_oe[41] = 0; // 0=Input.
 
     assign bidir_oe[7:0] = '0; // [7:0] are inputs.
 
@@ -201,6 +208,12 @@ module chip_core #(
     assign bidir_out[37:28] = vpos;
     assign bidir_oe[37:28] = '1;
 
+    wire visible = ~(hblank | vblank);
+
+    assign bidir_out[38] = visible;
+    assign bidir_out[39] = tex_oeb0;
+    assign bidir_out[40] = ~tex_oeb0;
+    assign bidir_oe[40:38] = disable_tex_qspi ? 3'b0 : '1;
 
     logic _unused;
 `ifdef NO_EXTERNAL_TEXTURES
@@ -265,6 +278,7 @@ module chip_core #(
   //NOTE: Only bidir_oe[15:14] directions are different between these two sets,
   // but both are included in full to help highlight their pin differences.
   assign bidir_oe[15:8] = 
+    disable_tex_qspi ? 8'b0 :
     tex_pmod_type ?
     {
       // tex_pmod_type==1: Digilent SPI PMOD
@@ -324,8 +338,8 @@ module chip_core #(
 
     // Set the bidir as output
     // assign bidir_oe = '1; // 1=Output (for all). This syntax is equivalent to: assign bidir_oe={NUM_BIDIR_PADS{1'b1}};
-    assign bidir_oe[NUM_BIDIR_PADS-1:38] = '0; // Higher pads are unused inputs.
-    assign bidir_out[NUM_BIDIR_PADS-1:38] = '0;
+    assign bidir_oe[NUM_BIDIR_PADS-1:MAX_USED_BIDIR+1] = '0; // Higher pads are unused inputs.
+    assign bidir_out[NUM_BIDIR_PADS-1:MAX_USED_BIDIR+1] = '0;
     assign bidir_out[7:0] = '0;
     assign bidir_ie = ~bidir_oe; // Enable input buffers only on pads that are inputs.
     assign bidir_cs = '0; // 0=CMOS buffer.

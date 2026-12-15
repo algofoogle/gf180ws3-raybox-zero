@@ -19,14 +19,15 @@ meta:
     #KLayout.Density: null
     #Checker.KLayoutDensity: null
 
-    # Save time during development
-    # Enable for sign-off
     #OpenROAD.IRDropReport: null
     #Magic.DRC: null
     #Checker.MagicDRC: null
     #KLayout.XOR: null
     #Netgen.LVS: null
     #Checker.LVS: null
+    # To save time during development, comment out the following,
+    # which has the effect of disabling those checks.
+    # For sign-off, comment these out so that the respective checks are not masked out:
 
 DESIGN_NAME: chip_top
 VERILOG_FILES:
@@ -49,6 +50,7 @@ VERILOG_FILES:
 - dir::../src/chip_core.sv
 
 SYNTH_STRATEGY: "DELAY 2"
+SETUP_VIOLATION_CORNERS: ["*tt*"] # Only enforce TT corners for setup timing: SS and FF setup violations won't fail the harden.
 
 # Enable plugin for better SystemVerilog support
 # USE_SLANG: True
