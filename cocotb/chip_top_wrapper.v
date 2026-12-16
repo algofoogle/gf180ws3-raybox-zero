@@ -49,7 +49,7 @@ module chip_top_wrapper #(
     assign bidir_PAD[5] = inc_py;
     assign bidir_PAD[6] = registered_outputs;
     assign bidir_PAD[7] = tex_pmod_type;
-    assign bidir_PAD[41] = disable_tex_qspi;
+    assign bidir_PAD[31] = disable_tex_qspi;
 
     // Specific outputs for raybox-zero:
     // RrGgBb and H/Vsync pin ordering is influenced by Tiny VGA PMOD
@@ -64,10 +64,10 @@ module chip_top_wrapper #(
     wire vblank     = bidir_PAD[25];
     wire hmax       = bidir_PAD[26];
     wire vmax       = bidir_PAD[27];
-    wire [9:0] vpos = bidir_PAD[37:28];
-    wire visible    = bidir_PAD[38];
-    wire tex_io0_oeb = bidir_PAD[39];
-    wire tex_io0_oena = bidir_PAD[40]; // Complement of tex_io0_oeb
+    wire visible    = bidir_PAD[28];
+    wire tex_io0_oeb = bidir_PAD[29];
+    wire tex_io0_oena = bidir_PAD[30]; // Complement of tex_io0_oeb
+    wire [9:0] vpos = {bidir_PAD[37:35], 3'b000, bidir_PAD[34:32]};
 
     wire tex_csb    = bidir_PAD[8+0];
     // wire tex_out0   = bidir_PAD[8+1];

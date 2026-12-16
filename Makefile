@@ -61,8 +61,14 @@ endif
 SLOT_DEFINE = SLOT_$(shell echo $(SLOT) | tr '[:lower:]' '[:upper:]')
 SRAM_DEFINE = SRAM_$(SRAM)
 
-LIBRELANE_OPTS = --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --scl ${SCL} --pad ${PAD}
-LIBRELANE_CONFIGS = librelane/slots/slot_${SLOT}.yaml librelane/macros/macros_${MACROS}.yaml librelane/config.yaml
+ifeq ($(TAG),)
+	LL_TAG_OPTS = 
+else
+	LL_TAG_OPTS = --run-tag "$(TAG)" --force-run-dir "librelane/runs/$(TAG)"
+endif
+
+LIBRELANE_OPTS = --pdk ${PDK} --pdk-root ${PDK_ROOT} --manual-pdk --scl ${SCL} --pad ${PAD} ${LL_TAG_OPTS}
+LIBRELANE_CONFIGS = librelane/slots/slot_${SLOT}.yaml librelane/macros/macros_${MACROS}.yaml librelane/config${CONFIG_ALT}.yaml
 
 .DEFAULT_GOAL := help
 
@@ -92,6 +98,12 @@ defines:
 .PHONY: defines
 
 librelane: clone-pdk defines ## Run LibreLane flow (synthesis, PnR, verification)
+ifneq ($(TAG),)
+	@echo "Tag: $(TAG)"
+	rm -rf "librelane/runs/$(TAG)"
+	mkdir -p "librelane/runs/$(TAG)"
+endif
+	@echo "Configs: ${LIBRELANE_CONFIGS}"
 	SRAM_DEFINE=${SRAM_DEFINE} librelane ${LIBRELANE_CONFIGS} ${LIBRELANE_OPTS} --save-views-to $(MAKEFILE_DIR)/final
 .PHONY: librelane
 

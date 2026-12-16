@@ -81,27 +81,24 @@ if { [info exists ::env(OPENLANE_SDC_IDEAL_CLOCKS)] && $::env(OPENLANE_SDC_IDEAL
 }
 
 
-#ANTON: This is an attempt to ignore all timing paths that pass through the reciprocal combo block
-# inside rcp_fsm. We assume its outputs are always valid when used.
-# set_false_path -through rbzero.wall_tracer.rcp_fsm.*
-# set_false_path -through chip_core.rbzero.wall_tracer.rcp_fsm.operand*
 
-
-set rcp_operand_nets [get_nets -hierarchical {i_chip_core.rbzero.wall_tracer.rcp_fsm.operand*}]
-
-puts "Found [llength $rcp_operand_nets] reciprocal operand nets"
-
-set rcp_op_net_count [llength $rcp_operand_nets]
-
-if {$rcp_op_net_count == 0} {
-    error "Could not find reciprocal operand nets"
-}
-
-if {$rcp_op_net_count != 22} {
-    puts "WARNING: Expected 22 rcp_fsm operand nets, but found $rcp_op_net_count"
-}
-
-set_false_path -through $rcp_operand_nets
+#ANTON: The following code is commented out but is otherwise used
+# when we're hardening without USE_SERIAL_MUL...
+#========
+# #ANTON: This is an attempt to ignore all timing paths that pass through the reciprocal combo block
+# # inside rcp_fsm. We assume its outputs are always valid when used.
+# # set_false_path -through rbzero.wall_tracer.rcp_fsm.*
+# # set_false_path -through chip_core.rbzero.wall_tracer.rcp_fsm.operand*
+# set rcp_operand_nets [get_nets -hierarchical {i_chip_core.rbzero.wall_tracer.rcp_fsm.operand*}]
+# puts "Found [llength $rcp_operand_nets] reciprocal operand nets"
+# set rcp_op_net_count [llength $rcp_operand_nets]
+# if {$rcp_op_net_count == 0} {
+# }
+# if {$rcp_op_net_count != 22} {
+#     puts "WARNING: Expected 22 rcp_fsm operand nets, but found $rcp_op_net_count"
+# }
+# set_false_path -through $rcp_operand_nets
+#========
 
 
 # set_false_path -through [get_nets -hierarchical {i_chip_core.rbzero.wall_tracer.rcp_fsm.operand*}]
@@ -119,9 +116,8 @@ set_false_path -through $rcp_operand_nets
 set_case_analysis 1 [get_ports {bidir_PAD[6]}] ; # reg
 
 #ANTON: More stuff that is assumed not to change, typically:
-set_case_analysis 0 [get_ports {bidir_PAD[3]}] ; # debug
-set_case_analysis 0 [get_ports {bidir_PAD[4]}] ; # inc_px
-set_case_analysis 0 [get_ports {bidir_PAD[5]}] ; # inc_py
+set_case_analysis 1 [get_ports {bidir_PAD[3]}] ; # debug
+set_case_analysis 1 [get_ports {bidir_PAD[4]}] ; # inc_px
+set_case_analysis 1 [get_ports {bidir_PAD[5]}] ; # inc_py
 set_case_analysis 0 [get_ports {bidir_PAD[7]}] ; # tex_pmod_type=>Tiny VGA
-set_case_analysis 0 [get_ports {bidir_PAD[41]}] ; # Assume disable_tex_qspi is never in effect
-#SMELL: Should many of the above actually default to 1, to show that they don't change but DO indicate that they have an effect?
+set_case_analysis 0 [get_ports {bidir_PAD[31]}] ; # Assume disable_tex_qspi is never in effect

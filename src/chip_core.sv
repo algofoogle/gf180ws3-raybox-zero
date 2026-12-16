@@ -83,23 +83,21 @@
 //  21  green[0]
 //  22  blue[0]
 //  23  hsync_n
-// EXTRA OUTPUTS, for later:
-//  24  hblank
-//  25  vblank
-//  26  hmax
-//  27  vmax
-//  37:28  vpos
-//  38  visible (DE)
-//  39  tex_oeb0
-//  40  ~tex_oeb0
-// EXTRA INPUTS:
-//  41  disable_tex_qspi // If high, all Texture QSPI pins become inputs (including 39 and 40).
+// EXTRA, for later:
+//  24  OUTPUT: hblank
+//  25  OUTPUT: vblank
+//  26  OUTPUT: hmax
+//  27  OUTPUT: vmax
+//  28  OUTPUT: visible (DE)
+//  29  OUTPUT: tex_oeb0
+//  30  OUTPUT: ~tex_oeb0
+//  31  Input: disable_tex_qspi // If high, all Texture QSPI pins become inputs (including 39 and 40).
+//  37:32   OUTPUT: {vpos[9:7],vpos[2:0]}
 
 module chip_core #(
     parameter NUM_INPUT_PADS,
     parameter NUM_BIDIR_PADS,
-    parameter NUM_ANALOG_PADS,
-    parameter MAX_USED_BIDIR = 41   // Used for defaulting any spare pins to input-only.
+    parameter NUM_ANALOG_PADS
     )(
 `ifdef USE_POWER_PINS
     inout  wire VDD,
@@ -129,9 +127,9 @@ module chip_core #(
     
     wire [9:0] hpos, vpos;
 
-    wire disable_tex_qspi = bidir_in[41];
-    assign bidir_out[41] = 0;
-    assign bidir_oe[41] = 0; // 0=Input.
+    wire disable_tex_qspi = bidir_in[31];
+    assign bidir_out[31] = 0;
+    assign bidir_oe[31] = 0; // 0=Input.
 
     assign bidir_oe[7:0] = '0; // [7:0] are inputs.
 
@@ -205,15 +203,15 @@ module chip_core #(
     assign bidir_oe[23:16] = '1; // All 1 (outputs).
     ////////////////////////////////////////////////////////////////////
 
-    assign bidir_out[37:28] = vpos;
-    assign bidir_oe[37:28] = '1;
+    assign bidir_out[37:32] = {vpos[9:7], vpos[2:0]};
+    assign bidir_oe[37:32] = '1;
 
     wire visible = ~(hblank | vblank);
 
-    assign bidir_out[38] = visible;
-    assign bidir_out[39] = tex_oeb0;
-    assign bidir_out[40] = ~tex_oeb0;
-    assign bidir_oe[40:38] = disable_tex_qspi ? 3'b0 : '1;
+    assign bidir_out[28] = visible;
+    assign bidir_out[29] = tex_oeb0;
+    assign bidir_out[30] = ~tex_oeb0;
+    assign bidir_oe[30:28] = disable_tex_qspi ? 3'b0 : '1;
 
     logic _unused;
 `ifdef NO_EXTERNAL_TEXTURES
@@ -338,8 +336,10 @@ module chip_core #(
 
     // Set the bidir as output
     // assign bidir_oe = '1; // 1=Output (for all). This syntax is equivalent to: assign bidir_oe={NUM_BIDIR_PADS{1'b1}};
-    assign bidir_oe[NUM_BIDIR_PADS-1:MAX_USED_BIDIR+1] = '0; // Higher pads are unused inputs.
-    assign bidir_out[NUM_BIDIR_PADS-1:MAX_USED_BIDIR+1] = '0;
+`ifndef SLOT_0P5X0P5
+    assign bidir_oe[NUM_BIDIR_PADS-1:38] = '0; // Higher pads are unused inputs.
+    assign bidir_out[NUM_BIDIR_PADS-1:38] = '0;
+`endif
     assign bidir_out[7:0] = '0;
     assign bidir_ie = ~bidir_oe; // Enable input buffers only on pads that are inputs.
     assign bidir_cs = '0; // 0=CMOS buffer.
