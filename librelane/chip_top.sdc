@@ -117,10 +117,19 @@ set_case_analysis 1 [get_ports {bidir_PAD[6]}] ; # reg
 
 #ANTON: More stuff that is assumed not to change, typically:
 set_case_analysis 0 [get_ports {bidir_PAD[3]}] ; # debug; we don't care if it doesn't work very well, so assume off for normal operation.
-set_case_analysis 1 [get_ports {bidir_PAD[4]}] ; # inc_px; normally off, but we need to know the extra counters these engage will work properly.
-set_case_analysis 1 [get_ports {bidir_PAD[5]}] ; # inc_py
-set_case_analysis 0 [get_ports {bidir_PAD[7]}] ; # tex_pmod_type=>Tiny VGA
+set_case_analysis 1 [get_ports {bidir_PAD[7]}] ; # tex_pmod_type=>Digilent QSPI PMOD, chosen because it enables use of gen_texb
 set_case_analysis 0 [get_ports {bidir_PAD[31]}] ; # Assume disable_tex_qspi is never in effect
+
+# Assume demo-mode inc_px/py inputs are static during operation.
+# Either logic value is permitted. Exempt timing paths originating
+# at these external pins, but retain timing analysis of internal
+# logic for both automatic movement and SPI-controlled POV modes.
+set static_demo_inc_ports {}
+lappend static_demo_inc_ports {bidir_PAD[4]} ; # inc_px
+lappend static_demo_inc_ports {bidir_PAD[5]} ; # inc_py
+set_false_path -from [get_ports $static_demo_inc_ports]
+# set_case_analysis 0 [get_ports {bidir_PAD[4]}] ; # inc_px; assume off by default, so SPI-based updates get priority timing consideration.
+# set_case_analysis 0 [get_ports {bidir_PAD[5]}] ; # inc_py
 
 # Asynchronous, internally synchronised SPI inputs (typically 5 MHz max).
 set async_spi_ports {}
