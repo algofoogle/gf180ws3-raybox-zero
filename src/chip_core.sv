@@ -208,10 +208,11 @@ module chip_core #(
 
     wire visible = ~(hblank | vblank);
 
+    assign bidir_oe[28] = '1;
     assign bidir_out[28] = visible;
     assign bidir_out[29] = tex_oeb0;
     assign bidir_out[30] = ~tex_oeb0;
-    assign bidir_oe[30:28] = disable_tex_qspi ? 3'b0 : '1;
+    assign bidir_oe[30:29] = disable_tex_qspi ? '0 : '1; // See also: bidir_oe[15:8]
 
     logic _unused;
 `ifdef NO_EXTERNAL_TEXTURES
@@ -276,7 +277,7 @@ module chip_core #(
   //NOTE: Only bidir_oe[15:14] directions are different between these two sets,
   // but both are included in full to help highlight their pin differences.
   assign bidir_oe[15:8] = 
-    disable_tex_qspi ? 8'b0 :
+    disable_tex_qspi ? 8'b0 : // All QSPI pins become inputs when disable_tex_qspi is asserted, in order to release it to an external master. See also: the dedicated (~)tex_oeb0 outputs.
     tex_pmod_type ?
     {
       // tex_pmod_type==1: Digilent SPI PMOD
@@ -337,8 +338,10 @@ module chip_core #(
     // Set the bidir as output
     // assign bidir_oe = '1; // 1=Output (for all). This syntax is equivalent to: assign bidir_oe={NUM_BIDIR_PADS{1'b1}};
 `ifndef SLOT_0P5X0P5
-    assign bidir_oe[NUM_BIDIR_PADS-1:38] = '0; // Higher pads are unused inputs.
+    // bidir pads #38 and above are unused for 1x1, 1x0p5, and 0p5x1 slots:
+    assign bidir_oe[NUM_BIDIR_PADS-1:38] = '0; 
     assign bidir_out[NUM_BIDIR_PADS-1:38] = '0;
+//`else: 0p5x0p5 slot already has drivers for all of its 38 available pins.
 `endif
     assign bidir_out[7:0] = '0;
     assign bidir_ie = ~bidir_oe; // Enable input buffers only on pads that are inputs.

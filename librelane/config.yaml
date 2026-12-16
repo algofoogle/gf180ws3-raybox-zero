@@ -51,10 +51,12 @@ VERILOG_FILES:
 
 SYNTH_STRATEGY: "AREA 0"
 SETUP_VIOLATION_CORNERS: ["*tt*"] # Only enforce TT corners for setup timing: SS and FF setup violations won't fail the harden.
+HOLD_VIOLATION_CORNERS: ["*"] # Should be the default anyway. Redundant?
 # ===== Use 9T cells instead of 7T =====
 STD_CELL_LIBRARY: gf180mcu_fd_sc_mcu9t5v0
-#NOTE: Also do:
-# SCL=gf180mcu_fd_sc_mcu9t5v0 CONFIG_ALT=whateversuffix make librelane
+#NOTE: # SCL=gf180mcu_fd_sc_mcu9t5v0 is already the default in the Makefile
+# Harden like this:
+# SLOT=1x0p5 TAG=config-default make librelane # Don't need: CONFIG_ALT=xxx (which is otherwise a suffix config${CONFIG_ALT}.yaml)
 # Increase density for more 
 # logic on your die
 PL_TARGET_DENSITY_PCT: 50
@@ -75,7 +77,7 @@ STA_CORNERS:
   - max_tt_025C_3v30
   - max_ss_125C_3v00
   - max_ff_n40C_3v60
-CELL_LIB:
+CELL_LIBS:
   "*_tt_025C_3v30": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu9t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__tt_025C_3v30.lib"]
   "*_ss_125C_3v00": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu9t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__ss_125C_3v00.lib"]
   "*_ff_n40C_3v60": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu9t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__ff_n40C_3v60.lib"]

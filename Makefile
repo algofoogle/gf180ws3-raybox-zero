@@ -15,10 +15,12 @@ PDK_COMMIT ?= 354ca965b3ea7bc881dc849e27f00d1e1d7a2376
 # gf180mcu_osu_sc_gp9t3v3 (broken)
 # gf180mcu_osu_sc_gp12t3v3 (broken)
 
+# Default to gf180mcu_fd_sc_mcu9t5v0 (9T cells) instead of gf180mcu_as_sc_mcu7t3v3 (7T).
+# Can override with SCL=gf180mcu_as_sc_mcu7t3v3 make librelane # or whatever.
 ifeq ($(SCL),default)
-    SCL = gf180mcu_fd_sc_mcu7t5v0
+    SCL = gf180mcu_fd_sc_mcu9t5v0
 endif
-SCL ?= gf180mcu_fd_sc_mcu7t5v0
+SCL ?= gf180mcu_fd_sc_mcu9t5v0
 
 # Available PAD libraries:
 # gf180mcu_fd_io
