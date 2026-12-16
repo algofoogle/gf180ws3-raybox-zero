@@ -59,7 +59,7 @@ STD_CELL_LIBRARY: gf180mcu_fd_sc_mcu9t5v0
 # SLOT=1x0p5 TAG=config-default make librelane # Don't need: CONFIG_ALT=xxx (which is otherwise a suffix config${CONFIG_ALT}.yaml)
 # Increase density for more 
 # logic on your die
-PL_TARGET_DENSITY_PCT: 50
+PL_TARGET_DENSITY_PCT: 30
 GRT_ALLOW_CONGESTION: true
 # ===== 3v3 minimum voltage target (5V supported still): =====
 VDD_PIN_VOLTAGE: 3.3
