@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: © 2025 Project Template Contributors
+# SPDX-FileCopyrightText: © 2026 Anton Maurovic
 # SPDX-License-Identifier: Apache-2.0
 
 import os
@@ -62,6 +62,7 @@ def set_default_start_state(dut):
     # Use generated textures instead of external texture SPI memory?
     dut.tex_pmod_type.value         = 1 # Digilent SPI PMOD.
     dut.gen_texb.value              = not GEN_TEX
+    dut.disable_tex_qspi.value      = 0
     # Present registered outputs?
     dut.registered_outputs.value    = REG
     
@@ -193,11 +194,6 @@ async def enable_power(dut):
     dut.VDD.value = 1
     dut.VSS.value = 0
 
-async def start_clock(clock, freq=40):
-    """Start the clock @ freq MHz"""
-    c = Clock(clock, 1 / freq * 1000, "ns")
-    cocotb.start_soon(c.start())
-
 
 async def reset(reset, active_low=True, time_ns=1000):
     """Reset dut"""
@@ -209,14 +205,6 @@ async def reset(reset, active_low=True, time_ns=1000):
 
     cocotb.log.info("Reset deasserted.")
 
-
-# async def start_up(dut):
-#     """Startup sequence"""
-#     await set_defaults(dut)
-#     if gl:
-#         await enable_power(dut)
-#     await start_clock(dut.clk)
-#     await reset(dut.rst_n)
 
 def set_gen_texb(dut, state):
     dut.gen_texb.value = state
@@ -583,6 +571,7 @@ def chip_top_runner():
 
         defines.update({"FUNCTIONAL": True, "USE_POWER_PINS": True})
     else:
+        sources.append(proj_path / "target_defs.v") # Handles things like the READMEM_PATH prefix specific to these cocotb tests.
         sources.append(proj_path / "../src/chip_top.sv")
         sources.append(proj_path / "../src/rbz_options.v")
         sources.append(proj_path / "../src/raybox-zero/src/rtl/fixed_point_params.v")

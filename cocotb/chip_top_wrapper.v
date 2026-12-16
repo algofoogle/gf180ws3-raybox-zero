@@ -32,14 +32,15 @@ module chip_top_wrapper #(
     input inc_py,
     input registered_outputs,
     input tex_pmod_type,
-    input gen_texb
+    input gen_texb,
+    input disable_tex_qspi
 );
 
     wire [NUM_INPUT_PADS-1:0] input_PAD;
     wire [NUM_BIDIR_PADS-1:0] bidir_PAD;
     wire [NUM_ANALOG_PADS-1:0] analog_PAD;
 
-
+    // Inputs:
     assign bidir_PAD[0] = spi_sclk;
     assign bidir_PAD[1] = spi_mosi;
     assign bidir_PAD[2] = spi_csb;
@@ -48,6 +49,7 @@ module chip_top_wrapper #(
     assign bidir_PAD[5] = inc_py;
     assign bidir_PAD[6] = registered_outputs;
     assign bidir_PAD[7] = tex_pmod_type;
+    assign bidir_PAD[41] = disable_tex_qspi;
 
     // Specific outputs for raybox-zero:
     // RrGgBb and H/Vsync pin ordering is influenced by Tiny VGA PMOD
@@ -58,6 +60,14 @@ module chip_top_wrapper #(
     wire [5:0] rgb = {rr,gg,bb}; // Just used by cocotb test bench for convenient checks.
     wire hsync_n    = bidir_PAD[23];
     wire vsync_n    = bidir_PAD[19];
+    wire hblank     = bidir_PAD[24];
+    wire vblank     = bidir_PAD[25];
+    wire hmax       = bidir_PAD[26];
+    wire vmax       = bidir_PAD[27];
+    wire [9:0] vpos = bidir_PAD[37:28];
+    wire visible    = bidir_PAD[38];
+    wire tex_io0_oeb = bidir_PAD[39];
+    wire tex_io0_oena = bidir_PAD[40]; // Complement of tex_io0_oeb
 
     wire tex_csb    = bidir_PAD[8+0];
     // wire tex_out0   = bidir_PAD[8+1];

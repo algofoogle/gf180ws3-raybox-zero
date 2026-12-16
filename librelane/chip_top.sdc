@@ -125,19 +125,3 @@ set_case_analysis 0 [get_ports {bidir_PAD[5]}] ; # inc_py
 set_case_analysis 0 [get_ports {bidir_PAD[7]}] ; # tex_pmod_type=>Tiny VGA
 set_case_analysis 0 [get_ports {bidir_PAD[41]}] ; # Assume disable_tex_qspi is never in effect
 #SMELL: Should many of the above actually default to 1, to show that they don't change but DO indicate that they have an effect?
-
-# set rcp_launch_regs [get_cells -hierarchical {*rcp_fsm/operand[*]}]
-
-# set rcp_capture_regs [get_cells -hierarchical {*rcp_fsm/o_data[*]}]
-
-# set rcp_launch_q [get_pins -of_objects $rcp_launch_regs -filter {name == Q}]
-
-# set rcp_capture_d [get_pins -of_objects $rcp_capture_regs -filter {name == D}]
-
-# set_multicycle_path 4 -setup \
-#     -from $rcp_launch_q \
-#     -to   $rcp_capture_d
-
-# set_multicycle_path 3 -hold \
-#     -from $rcp_launch_q \
-#     -to   $rcp_capture_d
