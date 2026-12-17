@@ -60,7 +60,7 @@ def set_default_start_state(dut):
     dut.inc_px.value                = INC_PX
     dut.inc_py.value                = INC_PY
     # Use generated textures instead of external texture SPI memory?
-    dut.tex_pmod_type.value         = 1 # Digilent SPI PMOD.
+    dut.tex_pmod_type.value         = 1 # Digilent SPI PMOD, because it enables use of gen_texb.
     dut.gen_texb.value              = not GEN_TEX
     dut.disable_tex_qspi.value      = 0
     # Present registered outputs?

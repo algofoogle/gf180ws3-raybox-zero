@@ -49,15 +49,17 @@ VERILOG_FILES:
 - dir::../src/raybox-zero/src/rtl/vga_sync.v
 - dir::../src/chip_core.sv
 
-SYNTH_STRATEGY: "DELAY 2"
+SYNTH_STRATEGY: "AREA 0"
 SETUP_VIOLATION_CORNERS: ["*tt*"] # Only enforce TT corners for setup timing: SS and FF setup violations won't fail the harden.
+HOLD_VIOLATION_CORNERS: ["*"] # Should be the default anyway. Redundant?
 # ===== Use 9T cells instead of 7T =====
 STD_CELL_LIBRARY: gf180mcu_fd_sc_mcu9t5v0
-#NOTE: Also do:
-# SCL=gf180mcu_fd_sc_mcu9t5v0 CONFIG_ALT=whateversuffix make librelane
+#NOTE: # SCL=gf180mcu_fd_sc_mcu9t5v0 is already the default in the Makefile
+# Harden like this:
+# SLOT=1x0p5 TAG=config-default make librelane # Don't need: CONFIG_ALT=xxx (which is otherwise a suffix config${CONFIG_ALT}.yaml)
 # Increase density for more 
 # logic on your die
-PL_TARGET_DENSITY_PCT: 50
+PL_TARGET_DENSITY_PCT: 30
 GRT_ALLOW_CONGESTION: true
 # ===== 3v3 minimum voltage target (5V supported still): =====
 VDD_PIN_VOLTAGE: 3.3
@@ -75,10 +77,10 @@ STA_CORNERS:
   - max_tt_025C_3v30
   - max_ss_125C_3v00
   - max_ff_n40C_3v60
-CELL_LIB:
+CELL_LIBS:
   "*_tt_025C_3v30": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu9t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__tt_025C_3v30.lib"]
-  "*_ss_125C_3v00": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__ss_125C_3v00.lib"]
-  "*_ff_n40C_3v60": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__ff_n40C_3v60.lib"]
+  "*_ss_125C_3v00": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu9t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__ss_125C_3v00.lib"]
+  "*_ff_n40C_3v60": ["pdk_dir::libs.ref/gf180mcu_fd_sc_mcu9t5v0/lib/gf180mcu_fd_sc_mcu9t5v0__ff_n40C_3v60.lib"]
 PAD_LIBS:
   "*_tt_025C_3v30": ["pdk_dir::libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__tt_025C_3v30.lib"]
   "*_ss_125C_3v00": ["pdk_dir::libs.ref/gf180mcu_fd_io/lib/gf180mcu_fd_io__ss_125C_2v97.lib"]
@@ -119,10 +121,24 @@ CLOCK_NET: clk_pad/Y
 CLOCK_PERIOD: 40 # 25 MHz
 
 # Overfix hold violations
-PL_RESIZER_HOLD_SLACK_MARGIN: 0.35 # 0.40
-GRT_RESIZER_HOLD_SLACK_MARGIN: 0.30 # 0.35
-PL_RESIZER_HOLD_MAX_BUFFER_PCT: 70
-GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 70
+# PL_RESIZER_HOLD_SLACK_MARGIN: 0.35 # 0.40
+# GRT_RESIZER_HOLD_SLACK_MARGIN: 0.30 # 0.35
+# PL_RESIZER_HOLD_MAX_BUFFER_PCT: 70
+# GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 70
+
+# Timing repair after clock tree synthesis.
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.25
+PL_RESIZER_HOLD_MAX_BUFFER_PCT: 50
+PL_RESIZER_SETUP_SLACK_MARGIN: 0.25
+PL_RESIZER_SETUP_MAX_BUFFER_PCT: 50
+PL_RESIZER_ALLOW_SETUP_VIOS: false
+
+# Timing repair after global routing.
+GRT_RESIZER_HOLD_SLACK_MARGIN: 0.15
+GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 50
+GRT_RESIZER_SETUP_SLACK_MARGIN: 0.10
+GRT_RESIZER_SETUP_MAX_BUFFER_PCT: 50
+GRT_RESIZER_ALLOW_SETUP_VIOS: false
 
 
 # Allow a larger Y displacement

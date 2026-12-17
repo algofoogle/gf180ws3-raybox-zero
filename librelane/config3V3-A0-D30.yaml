@@ -51,10 +51,12 @@ VERILOG_FILES:
 
 SYNTH_STRATEGY: "AREA 0"
 SETUP_VIOLATION_CORNERS: ["*tt*"] # Only enforce TT corners for setup timing: SS and FF setup violations won't fail the harden.
+HOLD_VIOLATION_CORNERS: ["*"] # Should be the default anyway. Redundant?
 # ===== Use 9T cells instead of 7T =====
 STD_CELL_LIBRARY: gf180mcu_fd_sc_mcu9t5v0
-#NOTE: Also do:
-# SCL=gf180mcu_fd_sc_mcu9t5v0 CONFIG_ALT=whateversuffix make librelane
+#NOTE: # SCL=gf180mcu_fd_sc_mcu9t5v0 is already the default in the Makefile
+# Harden like this:
+# SLOT=1x0p5 CONFIG_ALT=3V3-A0-D30 TAG=3V3-A0-D30-RBZW make librelane
 # Increase density for more 
 # logic on your die
 PL_TARGET_DENSITY_PCT: 30
@@ -119,10 +121,24 @@ CLOCK_NET: clk_pad/Y
 CLOCK_PERIOD: 40 # 25 MHz
 
 # Overfix hold violations
-PL_RESIZER_HOLD_SLACK_MARGIN: 0.35 # 0.40
-GRT_RESIZER_HOLD_SLACK_MARGIN: 0.30 # 0.35
-PL_RESIZER_HOLD_MAX_BUFFER_PCT: 70
-GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 70
+# PL_RESIZER_HOLD_SLACK_MARGIN: 0.35 # 0.40
+# GRT_RESIZER_HOLD_SLACK_MARGIN: 0.30 # 0.35
+# PL_RESIZER_HOLD_MAX_BUFFER_PCT: 70
+# GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 70
+
+# Timing repair after clock tree synthesis.
+PL_RESIZER_HOLD_SLACK_MARGIN: 0.25
+PL_RESIZER_HOLD_MAX_BUFFER_PCT: 50
+PL_RESIZER_SETUP_SLACK_MARGIN: 0.25
+PL_RESIZER_SETUP_MAX_BUFFER_PCT: 50
+PL_RESIZER_ALLOW_SETUP_VIOS: false
+
+# Timing repair after global routing.
+GRT_RESIZER_HOLD_SLACK_MARGIN: 0.15
+GRT_RESIZER_HOLD_MAX_BUFFER_PCT: 50
+GRT_RESIZER_SETUP_SLACK_MARGIN: 0.10
+GRT_RESIZER_SETUP_MAX_BUFFER_PCT: 50
+GRT_RESIZER_ALLOW_SETUP_VIOS: false
 
 
 # Allow a larger Y displacement
